@@ -169,4 +169,23 @@ init();
 
 })();
 </script>
+<script>
+(function(){
+  try{
+    var main=document.querySelector('main.content');
+    var panels=main?main.querySelectorAll('section.panel'):[];
+    var gen=panels[0],rt=panels[1];
+    if(main&&gen&&rt){
+      var d=document.createElement('details');d.className='adv';
+      var sm=document.createElement('summary');sm.textContent='إعدادات متقدمة — مولد البرومبت والرابط اليدوي';
+      d.appendChild(sm);d.appendChild(gen);d.appendChild(rt);main.appendChild(d);
+    }
+    var st=document.createElement('style');
+    st.textContent='.adv{margin:14px;border:1px solid #24344d;border-radius:12px;padding:10px 14px;background:#0f1a2b}.adv summary{cursor:pointer;font-weight:700;color:#9cc2ff;padding:6px 0}#present{font-size:17px;padding:12px 26px;border-radius:10px}.nav{font-size:15px;padding:12px}.dl-btn{padding:12px 22px;font-size:15px}';
+    document.head.appendChild(st);
+    var demo=document.getElementById('demo');
+    setTimeout(function(){try{var n=document.querySelectorAll('#projects option').length;if(!n&&demo)demo.click();}catch(e){}},500);
+  }catch(e){}
+})();
+</script>
 </body></html>
