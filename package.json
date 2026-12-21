@@ -1,0 +1,25 @@
+{
+  "name": "presentflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first private presenter notes for live website demos",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node scripts/check.cjs",
+    "pack:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.presentflow.desktop",
+    "productName": "PresentFlow",
+    "files": ["app/**/*", "shared/**/*", "examples/**/*", "package.json"],
+    "extraResources": [{"from":"extension","to":"extension"},{"from":"scripts/native","to":"native"}],
+    "win": {"target":"nsis"},
+    "nsis": {"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true}
+  }
+}
