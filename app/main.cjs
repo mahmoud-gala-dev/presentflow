@@ -24,7 +24,7 @@ function make(){
  manager.once('ready-to-show',()=>manager.show());
  manager.webContents.on('did-finish-load',()=>{tellUrl();send(manager,'status',status())});
  overlay.webContents.on('did-finish-load',()=>{ready=true;send(overlay,'view',view);send(overlay,'status',status())});
- overlay.on('close',e=>{if(!app.quitting){e.preventDefault();overlay.hide()}});
+ overlay.on('close',e=>{if(!app.quitting){e.preventDefault();overlay.hide();manager.show();manager.focus()}});
  manager.on('closed',()=>{app.quitting=true;app.quit()});
 }
 function bridge(){
