@@ -1,0 +1,6 @@
+PASS editor, Markdown safety, slides, markers and IndexedDB writes
+PASS reload, synced route, presenter window and separate interactive point
+PASS checklist, next/previous, modes, scrolling, font, click-through state, dynamic route, clearing and meeting notes
+PASS hide, rehearsal isolation and panic
+PASS language, theme, manual URL, invalid route handling, immediate flush, deletes
+PASS Electron UI suite

@@ -1,4 +1,3 @@
 @echo off
-cd /d "%~dp0"
-call npm start
-if errorlevel 1 pause
+call "%~dp0RUN-PRESENTFLOW.cmd"
+exit /b %errorlevel%

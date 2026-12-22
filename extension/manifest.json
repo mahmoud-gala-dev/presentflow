@@ -1,1 +1,9 @@
-{"manifest_version":3,"name":"PresentFlow Route Sync","version":"1.0.0","description":"Send only the active HTTP(S) tab URL to the local PresentFlow native app. Configure the allowed site first.","permissions":["tabs","nativeMessaging","storage","alarms"],"background":{"service_worker":"background.js"},"action":{"default_popup":"popup.html"}}
+{
+  "manifest_version": 3,
+  "name": "PresentFlow Route Sync",
+  "version": "1.1.0",
+  "description": "Send only the active HTTP(S) tab URL to the local PresentFlow native app. Configure the allowed site first.",
+  "permissions": ["tabs", "nativeMessaging", "storage", "alarms"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" }
+}

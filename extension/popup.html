@@ -1,1 +1,51 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><style>body{width:300px;padding:16px;font:14px system-ui;background:#142033;color:#f1f5f9}input[type=url]{width:100%;box-sizing:border-box;padding:9px;margin:8px 0}button{background:#60a5fa;color:#102238;border:0;border-radius:6px;padding:9px;width:100%;margin:8px 0}small{display:block;overflow-wrap:anywhere;color:#b7c6dc}</style></head><body><h2>PresentFlow</h2><label>Website base URL<input id="base" type="url" placeholder="http://localhost:3000"></label><label><input id="enabled" type="checkbox"> Enable route sync</label><button id="save">Save &amp; sync</button><small id="state">Not connected</small><p>Only the configured website is sent to the local desktop app. No page content is collected.</p><script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 300px;
+        padding: 16px;
+        font: 14px system-ui;
+        background: #142033;
+        color: #f1f5f9;
+      }
+      input[type="url"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px;
+        margin: 8px 0;
+      }
+      button {
+        background: #60a5fa;
+        color: #102238;
+        border: 0;
+        border-radius: 6px;
+        padding: 9px;
+        width: 100%;
+        margin: 8px 0;
+      }
+      small {
+        display: block;
+        overflow-wrap: anywhere;
+        color: #b7c6dc;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>PresentFlow</h2>
+    <label
+      >Website base URL<input
+        id="base"
+        type="url"
+        placeholder="http://localhost:3000" /></label
+    ><label><input id="enabled" type="checkbox" /> Enable route sync</label
+    ><button id="save">Save &amp; sync</button
+    ><small id="state">Not connected</small>
+    <p>
+      Only the configured website is sent to the local desktop app. No page
+      content is collected.
+    </p>
+    <script src="popup.js"></script>
+  </body>
+</html>

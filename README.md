@@ -1,54 +1,54 @@
-# PresentFlow — Private website presentation assistant
+# PresentFlow 1.1.0
 
-Windows desktop presenter notes + Chrome/Edge Manifest V3 route synchronization. The live website is the presentation; the movable desktop window contains the private notes. No remote backend, SQL database, external API, or login. Project content stays in Electron's Chromium IndexedDB. The extension stores only sync configuration in Chrome storage.
+مساعد لشرح المواقع في الاجتماعات على Windows. تظهر الملاحظات وبطاقات Markdown في نوافذ مستقلة، وتتغيّر حسب رابط الصفحة عند تفعيل إضافة المتصفح.
 
-## Quick start — Windows 10 2004+ / Windows 11
+**[تنزيل السورس الكامل ZIP](https://github.com/mahmoud-gala-dev/presentflow/archive/refs/heads/main.zip)** · **[التقرير العربي ودليل الإعداد](PresentFlow-Report-AR.md)** · **[برومبت الاختبار والإصلاح](PresentFlow-Audit-Fix.md)**
 
-1. Install current Node.js LTS (with npm), then download/clone this repository.
-2. Run **SETUP.cmd**, then **START.cmd**.
-3. In Chrome open `chrome://extensions` (Edge: `edge://extensions`), enable Developer mode, choose **Load unpacked** and select the repository's `extension` directory. Copy its extension ID.
-4. Run `scripts/native/REGISTER.cmd` and enter this ID. This compiles the native message relay with Windows PowerShell and registers it for the current user. If Chrome and Edge generate different IDs, register the browser you intend to use. No administrator access is expected.
-5. Open the extension popup, enter the same website base URL as the PresentFlow project, enable synchronization, then **Save & sync** while PresentFlow is running.
-6. In PresentFlow enter the name and base URL, click Generate prompt, copy the English prompt into a coding agent with access to the running site/source. Import its Arabic `presentflow.json` result. There is a demo project and `examples/demo.json` showing the format (illustrative, not inspected website data).
-7. Start presenting, after completing the privacy test below. Navigate through the configured website; the matched notes change automatically.
+## ابدأ من هنا
 
-You can also use manual URL matching without the extension. No account is required. Export JSON to back up your project.
+1. نزّل السورس وفك الضغط بالكامل. ثبّت Node.js LTS بإصدار 22.12 أو أحدث مع npm. يحتاج التشغيل الأول إلى اتصال بالإنترنت.
+2. شغّل **[RUN-PRESENTFLOW.cmd](RUN-PRESENTFLOW.cmd)** من مجلد المشروع على جهازك.
+3. لمتابعة روابط الموقع تلقائيًا، حمّل [مجلد الإضافة](extension) في Chrome أو Edge ثم اتبع خطوات الربط في [الدليل العربي](PresentFlow-Report-AR.md).
+4. شارك تبويب الموقع وحده وجرّب «بروفة الخصوصية» من جهاز ثانٍ قبل عرض أي ملاحظات حساسة. لم تُختبر مشاركة Meet فعليًا أثناء تجهيز هذه النسخة.
 
-## Privacy acceptance — do this BEFORE a real meeting
+| المهمة | الملف |
+|---|---|
+| تشغيل الاختبارات المحلية من السورس | [TEST-ALL.cmd](TEST-ALL.cmd) |
+| فحص اتصال وسيط Windows بعد تسجيله | [CHECK-BRIDGE.cmd](scripts/native/CHECK-BRIDGE.cmd) |
+| بناء مجلد Windows x64 المحمول محليًا | [BUILD-WINDOWS.cmd](BUILD-WINDOWS.cmd) |
+| مراجعة نتائج الاختبارات السابقة | [evidence](evidence) |
 
-**Do not assume capture exclusion is a security boundary.** On supported Windows, the independent presenter and workspace windows request Electron content protection (Windows WDA_EXCLUDEFROMCAPTURE). This is best-effort, OS/capture-method dependent, not guaranteed. The status reflects the requested protection, not observed Google Meet output.
+ملف ZIP الخاص بالمستودع يحتوي على السورس. لبناء النسخة المحمولة شغّل أمر البناء أعلاه ثم افتح مجلد **dist/PresentFlow-Windows-x64**. يمكنك نقل المجلد بالكامل إلى جهاز Windows x64 آخر دون تثبيت Node.js عليه.
 
-- Open a real Google Meet with a second participant/device. Choose **A Chrome tab** sharing for the strongest separation: the overlay is not injected into website DOM. If changing tabs, use Meet's “Share this tab instead.”
-- Open the presenter with harmless test text. The second participant must confirm that only the intended site is visible while you move, resize, and read the notes.
-- Repeat independently for window sharing and entire-screen sharing if needed. If any notes, black rectangles, or workspace appear unexpectedly, stop sharing and use tab sharing. Do not use full-screen mode until it passes on your computer.
-- The extension does not record or transmit website content. It sends configured-site URLs locally, removing common sensitive query parameters; still avoid sites that embed secrets in URLs. On unrelated tabs the presenter receives an empty URL, so auto mode clears notes.
-- All manual images are local PNG/JPEG/WebP/GIF data URLs. Markdown is rendered with text nodes; raw HTML/active links and external media are not executed or fetched.
-- Uninstall native bridge with `scripts/native/UNREGISTER.ps1`.
+## Windows x64 portable
 
-## Features
+Extract the whole portable ZIP. Start RUN-PRESENTFLOW.cmd or PresentFlow.exe. The folder includes Electron, the project code, resources/extension and resources/native. Keep the folder in a stable location. The application has no trial limit and needs no subscription, login or API key. This distribution has no publisher signature from the project owner. Verify the source and package before execution.
 
-- Embedded English prompt generator with configurable base URL, language, and duration; Arabic output by default. Import/export versioned JSON, validate routes, duplicate IDs, cross-references, image types and size.
-- Editable projects, pages, slides, Markdown preview, notes and checklists, optional manual local images, auto-save, local storage, Arabic/English labels and RTL/LTR themes.
-- Match exact paths, dynamic `:id` segments, terminal wildcards, query constraints and hash. Base URL restricts the origin and optional path prefix.
-- Independent draggable/resizable presenter, opacity/font/scroll speed, focus and teleprompter views, timer, slide navigation and completion checklist.
-- Optional click-through and global shortcuts: Ctrl+Shift+P presenter toggle, Ctrl+Shift+M workspace, Ctrl+Shift+X click-through, Ctrl+Shift+Left/Right slide navigation. If a shortcut conflicts with another app, it may not register; use on-screen controls.
+## Source
 
-## Arabic instructions
+Use Node.js LTS 22.12+ with npm. RUN-PRESENTFLOW.cmd installs the dependencies from the lockfile on first run, checks syntax and tests, then starts Electron. Re-run after extracting a fresh copy to upgrade. TEST-ALL.cmd runs unit and Electron integration tests in an isolated app profile and writes logs under evidence. BUILD-WINDOWS.cmd creates dist/PresentFlow-Windows-x64, preserving the Electron license and third-party notices. Move any previous output first. This is a portable directory. A signing certificate and NSIS installer are not provided.
 
-١. شغّل SETUP.cmd ثم START.cmd. ٢. حمّل مجلد extension من صفحة إضافات Chrome. ٣. سجّل ID الإضافة عبر REGISTER.cmd. ٤. افتح الموقع وأضف عنوانه الأساسي نفسه في الإضافة وPresentFlow. ٥. انسخ البرومبت الإنجليزي إلى وكيل التطوير ثم استورد ملف JSON العربي. ٦. اختبر اجتماع Google Meet حقيقيًا مع شخص آخر قبل العرض. مشاركة تبويب Chrome هي الخيار المفضل.
+Run from the project root on a development machine with GUI support.
 
-## Development
-
-```bash
-npm install
+~~~sh
+npm ci
+node node_modules/electron/install.js
 npm run check
 npm test
+npm run test:desktop
 npm start
 npm run pack:win
-```
+~~~
 
-The Windows installer is unsigned unless you configure code signing separately. The installer includes the unpacked extension and native registration scripts; use the workspace buttons to locate them. Windows runtime, native relay, actual Google Meet exclusion and installer require validation on a Windows computer. Unit tests do not establish those outcomes. Non-Windows runs are for development/manual review only. The Markdown renderer supports headings, paragraphs, emphasis, lists, tables, quotes, inline code and fenced code; it is not a full CommonMark engine, Mermaid/LaTeX rendering is not included. The UI is intentionally local-first and does not auto-generate presentation content by itself: an external agent performs the inspection.
+## Browser connection
 
-## Data contract
+1. Use the app's extension-folder button. In chrome://extensions or edge://extensions enable Developer mode, load that unpacked folder and copy its 32-letter ID.
+2. Open the Windows bridge folder from the app. Read and run REGISTER.cmd once with that ID. It compiles Host.cs locally in Windows PowerShell 5.1 and sets per-user native messaging registration. Run CHECK-BRIDGE.cmd while the desktop app is open. Use UNREGISTER.ps1 to remove the registration and dedicated relay files when no longer needed.
+3. Select the target project. Set the identical base URL in the extension and project. Enable sync, save on the site tab and choose Auto sync in the desktop workspace. Moving an unpacked extension may change its ID. Register it again if needed.
+4. The website is not modified. The extension follows the active browser tab, not the audience's selection. When switching tabs, explicitly check the meeting's sharing target.
 
-`shared/schema.json` documents the JSON structure. `shared/core.js` performs additional validation including unique IDs, route matching syntax and nextRoute references. Base path is relative to the application base URL. The actual site is never embedded or modified by PresentFlow. JSON export includes project content, not session checklist progress.
+## Privacy
+
+Use Privacy rehearsal and join the meeting from a second device before displaying any real notes. Share only the website tab. Verify the separate numbered point, open card, workspace and presenter are absent on that device. Windows capture protection is a best-effort request. A local PASS, the application's status and a successful bridge ping cannot establish viewer privacy. If anything leaks, stop sharing. Ctrl+Shift+F8 hides all app windows, Ctrl+Shift+M restores the manager. Opening the application again also restores the manager.
+
+The app stores projects and progress in IndexedDB and quick notes separately in localStorage. Export JSON includes private slide notes, points and local images. It excludes meeting scratch notes and completion state. Treat exports as confidential. The reference fixture in examples/ is used by tests and is never automatically imported.

@@ -1,0 +1,5 @@
+PASS app 12 paths identical
+PASS shared 3 paths identical
+PASS scripts/native 6 paths identical
+PASS extension 5 paths identical
+PASS Windows x64 PE header, launcher, resources and entry point. Not executed on Windows.

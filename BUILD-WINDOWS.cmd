@@ -1,8 +1,14 @@
 @echo off
-cd /d "%~dp0"
-call npm run check
-if errorlevel 1 exit /b 1
-call npm test
-if errorlevel 1 exit /b 1
-call npm run pack:win
+setlocal
+pushd "%~dp0" || exit /b 1
+call SETUP.cmd
+if errorlevel 1 goto fail
+call npm.cmd run pack:win
+if errorlevel 1 goto fail
+popd
 pause
+exit /b 0
+:fail
+popd
+pause
+exit /b 1

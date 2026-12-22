@@ -1,0 +1,44 @@
+
+> presentflow@1.1.0 test
+> node --test tests/*.test.cjs
+
+✔ valid demo and normalized base (1.874448ms)
+✔ static route (0.593693ms)
+✔ dynamic route (0.593843ms)
+✔ trailing slash (0.314433ms)
+✔ wrong origin (0.28628ms)
+✔ no match does not show stale notes (0.280101ms)
+✔ base path boundary (0.244207ms)
+✔ specific route wins over wildcard (0.397868ms)
+✔ query-specific route wins (0.544859ms)
+✔ hash route (0.35245ms)
+✔ duplicate ids rejected (0.6252ms)
+✔ broken next route rejected (0.278368ms)
+✔ duplicate route rejected (0.151768ms)
+✔ unsupported scheme rejected (0.09985ms)
+✔ credentials rejected (0.069865ms)
+✔ bad wildcard and malformed parameter rejected (0.134042ms)
+✔ external image rejected (0.217216ms)
+✔ SVG image rejected (0.889568ms)
+✔ empty pages or slides rejected (0.188613ms)
+✔ embedded prompt includes supplied base, language, route patterns, no screenshots and schema (0.220671ms)
+✔ round trip import/export (0.87756ms)
+✔ accept only a configured site and path boundary (2.003212ms)
+✔ strip token query and sensitive hash, preserve route filters (0.31926ms)
+✔ reject urls over message limit (0.13329ms)
+✔ no website content scripts or website injection permissions (0.393992ms)
+✔ private markers round trip with Arabic Markdown (1.900157ms)
+✔ reject malformed and excessive marker data (0.276716ms)
+✔ expanded popup stays on screen including negative display positions (0.403597ms)
+✔ reject repeated wildcards and ambiguous route signatures (0.786352ms)
+✔ Arabic route literals and hashes match escaped browser URLs (0.725661ms)
+✔ most constrained query wins regardless of order (0.699432ms)
+✔ extension service worker serializes native sync, clears off-site and stops while disabled (54.583053ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226.311748
