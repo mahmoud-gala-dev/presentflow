@@ -342,6 +342,9 @@ init();
           document.getElementById("message").className = "error";
         }
       };
+    var styleFix = document.createElement("style");
+    styleFix.textContent = "main.content{align-self:start}";
+    document.head.appendChild(styleFix);
     var conn = document.getElementById("connection");
     if (conn) conn.textContent = "متصفح · Browser";
     window.setStatus = function () {
