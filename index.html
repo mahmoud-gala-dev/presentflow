@@ -343,7 +343,7 @@ init();
         }
       };
     var styleFix = document.createElement("style");
-    styleFix.textContent = "main.content{align-self:start}";
+    styleFix.textContent = "main.content{align-self:start;margin-block:0}";
     document.head.appendChild(styleFix);
     var conn = document.getElementById("connection");
     if (conn) conn.textContent = "متصفح · Browser";
