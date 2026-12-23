@@ -13,8 +13,8 @@ input,textarea,select{font-family:'Readex Pro',system-ui,sans-serif;line-height:
 code,pre,.md code,.md pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums}
 aside{min-width:250px;max-width:290px}#projects,#contentLang,#duration,#slides{width:100%;min-width:0}#projects{font-size:13px}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#121824"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PresentFlow"></head><body>
-<header class="header"><div class="brand" dir="ltr">PresentFlow <span class="pill">1.0</span></div><div class="row"><span id="connection" class="pill">غير متصل</span><button id="theme">☀ / ☾</button><button id="language">EN</button><button class="primary" id="present">ابدأ العرض</button></div></header>
-<div class="dl-bar"><div><strong>دي نسخة المتصفح من محرر PresentFlow.</strong> نافذة العرض الخاصة (always-on-top) والمزامنة التلقائية للروابط من المتصفح بيحتاجوا نسخة ويندوز.</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="install" class="dl-btn" hidden>تثبيت التطبيق</button><a class="dl-btn" id="dl" href="https://drive.google.com/drive/folders/1-PaMWUZT2fobh1szSZXBrnotJaCgp7Ku" target="_blank" rel="noopener">تحميل نسخة ويندوز (126 ميجا) ⬇</a><a href="https://github.com/mahmoud-gala-dev/presentflow/releases/download/v1.0.0/PresentFlow-Setup-1.0.0.zip" rel="noopener" style="color:#93c5fd;font-size:13px">أو مثبّت صغير (29 كيلو)</a></div></div>
+<header class="header"><div class="brand" dir="ltr">PresentFlow <span class="pill">1.1</span></div><div class="row"><span id="connection" class="pill">غير متصل</span><button id="theme">☀ / ☾</button><button id="language">EN</button><button class="primary" id="present">ابدأ العرض</button></div></header>
+<div class="dl-bar"><div><strong>دي النسخة الكاملة اللي بتشتغل في المتصفح:</strong> المحرر + نافذة العرض الخاصة في نافذة منفصلة، بملاحظات العارض والـchecklist والبروجرس والمؤقت. اللي محتاج نسخة ويندوز بس: النافذة always-on-top فوق البرامج التانية، ومزامنة رابط التاب تلقائيًا من إضافة المتصفح، ومنع التقاط النافذة.</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="install" class="dl-btn" hidden>تثبيت التطبيق</button><a class="dl-btn" id="dl" href="https://github.com/mahmoud-gala-dev/presentflow" target="_blank" rel="noopener">السورس ونسخة ويندوز ⬇</a></div></div>
 <div class="layout"><aside><h2 id="projectsLabel">المشروعات</h2><select id="projects"></select><div class="row"><button id="newProject">+ جديد</button><button id="export">تصدير JSON</button></div><button id="import">استيراد JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="demo">مثال تجريبي</button><hr><h2 id="pagesLabel">الصفحات</h2><div id="pages"></div><button id="newPage">+ صفحة</button><hr><button id="extension">مجلد إضافة Chrome</button><button id="native">ربط Windows</button><small>Ctrl+Shift+M: Workspace<br>Ctrl+Shift+P: Presenter<br>Ctrl+Shift+X: Click-through</small></aside>
 <main class="content"><div id="privacy" class="warning"></div><p id="message" role="status"></p>
 <section class="panel"><h2 id="generatorLabel">مولد البرومبت الإنجليزي</h2><div class="split"><div><label for="name">Project name</label><input id="name" placeholder="Project name"></div><div><label for="base">Base URL</label><input id="base" dir="ltr" type="url" placeholder="http://localhost:3000"></div></div><div class="row"><div class="space"><label>Language</label><select id="contentLang"><option value="ar">العربية</option><option value="en">English</option></select></div><div class="space"><label>Duration (minutes)</label><input type="number" id="duration" min="1" max="1440" value="30"></div></div><div class="row"><button id="generate" class="primary">توليد البرومبت</button><button id="copy">نسخ</button><button id="saveProject">حفظ إعدادات المشروع</button></div><textarea id="prompt" dir="ltr" placeholder="English prompt" rows="7"></textarea></section>
@@ -153,11 +153,7 @@ init();
 
 </script><script>
 (function(){
-  var m=document.getElementById('message');
-  function say(t){m.textContent=t;m.className='error'}
-  var ex=document.getElementById('extension'),na=document.getElementById('native');
-  if(ex)ex.hidden=true; if(na)na.hidden=true;
-  document.getElementById('present').onclick=function(){say('نافذة العرض الخاصة بتشتغل في نسخة الويندوز — نزّلها من الزرار اللي فوق.')};
+  /* presenter handled by the browser presenter module */
 (function(){
   var btn=document.getElementById('install'),deferred=null;
   var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
@@ -217,5 +213,374 @@ init();
   }catch(e){}
   }catch(e){}
 })();
+</script>
+<script>
+/* PresentFlow browser build 1.1 — presenter window + live sync */
+(function () {
+  "use strict";
+  var CH = "presentflow-sync",
+    KEY = "pf:view",
+    isPresenter = /[?&]presenter=1/.test(location.search),
+    bc = null;
+  try {
+    bc = new BroadcastChannel(CH);
+  } catch (e) {
+    bc = null;
+  }
+
+  function send(msg) {
+    msg.at = Date.now();
+    if (bc) bc.postMessage(msg);
+    else localStorage.setItem("pf:msg", JSON.stringify(msg));
+  }
+  function onMessage(fn) {
+    if (bc) bc.onmessage = function (e) {
+      fn(e.data);
+    };
+    else
+      window.addEventListener("storage", function (e) {
+        if (e.key !== "pf:msg" || !e.newValue) return;
+        try {
+          fn(JSON.parse(e.newValue));
+        } catch (_) {}
+      });
+  }
+
+  /* ---------------- manager side ---------------- */
+  if (!isPresenter) {
+    function viewNow() {
+      var pr = window.current ? current() : null,
+        p = window.page ? page() : null,
+        s = window.slide ? slide() : null;
+      if (!pr || !p || !s) return null;
+      var key = pr.project.id + ":" + s.id;
+      return {
+        project: pr.project.name,
+        page: p.title,
+        slide: s,
+        index: p.slides.indexOf(s),
+        total: p.slides.length,
+        route: p.routePattern,
+        url: window.activeUrl || "",
+        checks: state.checks[key] || [],
+        key: key,
+        theme: state.theme,
+        direction: pr.project.direction,
+        ui: state.ui,
+      };
+    }
+    function broadcast() {
+      var v = viewNow();
+      if (v) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(v));
+        } catch (_) {}
+        send({ type: "view", view: v });
+      }
+    }
+    var basePublish = window.publish;
+    window.publish = function () {
+      try {
+        if (basePublish) basePublish();
+      } catch (_) {}
+      broadcast();
+    };
+
+    function applyAction(a) {
+      if (!a || a.type !== "action") return;
+      if (a.action === "next" || a.action === "prev") {
+        if (window.advance) window.advance(a.action === "next" ? 1 : -1);
+        return;
+      }
+      if (a.action === "check") {
+        var p = page(),
+          s = slide(),
+          pr = current();
+        if (!p || !s || !pr) return;
+        if (!Number.isInteger(a.index) || a.index < 0 || a.index >= (s.checklist || []).length) return;
+        var key = pr.project.id + ":" + s.id,
+          set = new Set(state.checks[key] || []);
+        if (a.value) set.add(a.index);
+        else set.delete(a.index);
+        state.checks[key] = Array.from(set);
+        try {
+          persist();
+        } catch (_) {}
+        window.publish();
+      }
+    }
+    onMessage(function (m) {
+      if (!m) return;
+      if (m.type === "hello" || m.type === "refresh") broadcast();
+      else applyAction(m);
+    });
+
+    var presentBtn = document.getElementById("present");
+    if (presentBtn)
+      presentBtn.onclick = function () {
+        if (window.saveForm && !saveForm(true)) return;
+        if (!window.slide || !slide()) {
+          document.getElementById("message").textContent = "اختار صفحة أو استورد مشروع الأول";
+          document.getElementById("message").className = "error";
+          return;
+        }
+        if (
+          !confirm(
+            "بروفة الخصوصية: شارك تاب المتصفح (Tab) مش الشاشة كلها، وافتح الاجتماع من جهاز تاني مرة واحدة تتأكد إن نافذة العارض مش ظاهرة. نكمل؟",
+          )
+        )
+          return;
+        window.publish();
+        var w = window.open(
+          location.pathname + "?presenter=1",
+          "pfpresenter",
+          "width=560,height=820,menubar=no,toolbar=no,location=no,status=no",
+        );
+        if (!w) {
+          document.getElementById("message").textContent =
+            "المتصفح منع فتح نافذة العارض — اسمح بالنوافذ المنبثقة للصفحة دي";
+          document.getElementById("message").className = "error";
+        }
+      };
+    var conn = document.getElementById("connection");
+    if (conn) conn.textContent = "متصفح · Browser";
+    window.setStatus = function () {
+      var el = document.getElementById("privacy");
+      if (!el) return;
+      el.className = "warning";
+      el.textContent =
+        "نسخة المتصفح: مفيش منع التقاط للنافذة. شارك تاب المتصفح (Tab) مش الشاشة كلها، واعمل بروفة من جهاز تاني قبل أي ملاحظة حساسة.";
+    };
+    window.setStatus();
+    return;
+  }
+
+  /* ---------------- presenter side ---------------- */
+  var shell = document.createElement("div");
+  shell.id = "pvw";
+  shell.className = "pvw";
+  shell.innerHTML = [
+    '<style>#pvw{height:100vh;display:flex;flex-direction:column;overflow:hidden}#pvw .overlay-main{flex:1;overflow:auto}</style>',
+    '<header class="drag"><strong dir="ltr">PresentFlow</strong>',
+    '<span class="pill" id="pv-badge">Browser</span><span class="space"></span>',
+    '<button id="pv-workspace" title="Workspace">&#9881;</button>',
+    '<button id="pv-close" title="Close">&#215;</button></header>',
+    '<div id="pv-rehearsal" class="warning" hidden>بروفة خصوصية: افتح الاجتماع من جهاز تاني وتأكد إن النافذة دي مش ظاهرة للمشاركين قبل أي ملاحظة حساسة.</div>',
+    '<div class="overlay-main" id="pv-scroll">',
+    '<p class="muted" id="pv-route" dir="ltr"></p>',
+    '<h2 id="pv-page"></h2><h1 id="pv-title">لا يوجد شرح لهذا الرابط</h1>',
+    '<div id="pv-meta" class="muted"></div>',
+    '<div class="md" id="pv-content"></div>',
+    '<div id="pv-images"></div>',
+    '<div id="pv-note" class="private-note"></div>',
+    '<div id="pv-checklist"></div>',
+    '<details id="pv-quick"><summary>ملاحظات الاجتماع · Notes</summary>',
+    '<textarea id="pv-meeting" maxlength="50000" dir="auto"></textarea><small id="pv-saved"></small></details>',
+    '<div class="progress"><div id="pv-bar" style="width:0%"></div></div>',
+    '<small id="pv-progress"></small></div>',
+    '<footer class="overlay-footer"><div class="row">',
+    '<button id="pv-prev">&#9664;</button><span id="pv-counter"></span><button id="pv-next">&#9654;</button>',
+    '<span class="space"></span><button id="pv-auto">Scroll</button><button id="pv-modes">Mode</button></div>',
+    '<div class="row"><label>Opacity <input id="pv-opacity" type="range" min="35" max="100" value="100"></label>',
+    '<label>Font <input id="pv-font" type="range" min="13" max="30" value="17"></label>',
+    '<label>Speed <input id="pv-speed" type="range" min="1" max="10" value="3"></label>',
+    '<span id="pv-clock" class="pill">00:00</span></div></footer>',
+  ].join("");
+  function boot() {
+    ["header", "dl-bar", "layout"].forEach(function (c) {
+      var n = document.querySelector("." + c);
+      if (n) n.hidden = true;
+      if (n) n.style.display = "none";
+    });
+    var m = document.getElementById("message");
+    if (m) m.style.display = "none";
+    document.body.className = "overlay-body";
+    document.body.appendChild(shell);
+    document.title = "PresentFlow Presenter";
+    if (localStorage.getItem("pf:rehearsal") === "1")
+      document.getElementById("pv-rehearsal").hidden = false;
+    start();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  function start() {
+    var $ = function (id) {
+        return document.getElementById(id);
+      },
+      view = null,
+      mode = 0,
+      modes = ["", "compact", "teleprompter"],
+      startAt = Date.now(),
+      autoTimer = null,
+      meetingTimer = null;
+
+    function readStored() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function render(v) {
+      if (!v) return;
+      view = v;
+      document.body.classList.toggle("light", v.theme === "light");
+      document.documentElement.dir = v.direction || "rtl";
+      $("pv-route").textContent = v.url || v.route || "";
+      $("pv-page").textContent = v.page || "";
+      $("pv-title").textContent = (v.slide && v.slide.title) || "لا يوجد شرح لهذا الرابط";
+      $("pv-meta").textContent =
+        v.slide && v.slide.estimatedMinutes ? v.slide.estimatedMinutes + " min" : "";
+      window.renderMarkdown($("pv-content"), (v.slide && v.slide.markdown) || "");
+      var box = $("pv-images");
+      box.replaceChildren();
+      ((v.slide && v.slide.images) || []).forEach(function (src) {
+        if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(src)) return;
+        var img = document.createElement("img");
+        img.className = "notes-img";
+        img.src = src;
+        box.appendChild(img);
+      });
+      var note = (v.slide && v.slide.presenterNotes) || "";
+      $("pv-note").textContent = note;
+      $("pv-note").hidden = !note;
+      var list = (v.slide && v.slide.checklist) || [],
+        checks = v.checks || [],
+        cl = $("pv-checklist");
+      cl.replaceChildren();
+      list.forEach(function (t, i) {
+        var row = document.createElement("label");
+        row.className = "check";
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = checks.indexOf(i) >= 0;
+        cb.onchange = function () {
+          send({ type: "action", action: "check", index: i, value: cb.checked });
+          if (view) {
+            var set = new Set(view.checks || []);
+            if (cb.checked) set.add(i);
+            else set.delete(i);
+            view.checks = Array.from(set);
+            updateProgress();
+          }
+        };
+        var sp = document.createElement("span");
+        sp.textContent = t;
+        row.appendChild(cb);
+        row.appendChild(sp);
+        cl.appendChild(row);
+      });
+      var total = v.total || 0,
+        index = v.index || 0;
+      $("pv-counter").textContent = total ? index + 1 + " / " + total : "";
+      $("pv-bar").style.width = total ? Math.round(((index + 1) / total) * 100) + "%" : "0%";
+      updateProgress();
+      loadMeeting();
+      $("pv-scroll").scrollTop = 0;
+    }
+
+    function updateProgress() {
+      var list = (view && view.slide && view.slide.checklist) || [],
+        checks = (view && view.checks) || [];
+      $("pv-progress").textContent = list.length ? "خطوات: " + checks.length + " / " + list.length : "";
+    }
+
+    function meetingKey() {
+      return view && view.key ? "pf:meeting:" + view.key : "";
+    }
+    function loadMeeting() {
+      var k = meetingKey();
+      if (!k) return;
+      $("pv-meeting").value = localStorage.getItem(k) || "";
+      $("pv-saved").textContent = "";
+    }
+    $("pv-meeting").addEventListener("input", function () {
+      var k = meetingKey();
+      if (!k) return;
+      clearTimeout(meetingTimer);
+      meetingTimer = setTimeout(function () {
+        try {
+          localStorage.setItem(k, $("pv-meeting").value);
+          $("pv-saved").textContent = "اتحفظ محليًا";
+        } catch (_) {
+          $("pv-saved").textContent = "تعذر الحفظ";
+        }
+      }, 500);
+    });
+
+    $("pv-prev").onclick = function () {
+      send({ type: "action", action: "prev" });
+    };
+    $("pv-next").onclick = function () {
+      send({ type: "action", action: "next" });
+    };
+    $("pv-close").onclick = function () {
+      window.close();
+    };
+    $("pv-workspace").onclick = function () {
+      try {
+        if (window.opener && !window.opener.closed) window.opener.focus();
+        else window.close();
+      } catch (_) {
+        window.close();
+      }
+    };
+    $("pv-modes").onclick = function () {
+      document.body.classList.remove("compact", "teleprompter");
+      mode = (mode + 1) % modes.length;
+      if (modes[mode]) document.body.classList.add(modes[mode]);
+      $("pv-modes").textContent = ["Mode", "Compact", "Teleprompter"][mode];
+    };
+    $("pv-auto").onclick = function () {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        $("pv-auto").textContent = "Scroll";
+        return;
+      }
+      $("pv-auto").textContent = "Stop";
+      autoTimer = setInterval(function () {
+        var el = $("pv-scroll");
+        el.scrollTop = el.scrollTop + Number($("pv-speed").value);
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          $("pv-auto").textContent = "Scroll";
+        }
+      }, 60);
+    };
+    $("pv-opacity").oninput = function () {
+      $("pv-scroll").style.opacity = Number($("pv-opacity").value) / 100;
+    };
+    $("pv-font").oninput = function () {
+      var f = Number($("pv-font").value);
+      $("pv-content").style.fontSize = f + "px";
+      $("pv-title").style.fontSize = f + 8 + "px";
+    };
+    setInterval(function () {
+      var s = Math.floor((Date.now() - startAt) / 1000),
+        m = Math.floor(s / 60),
+        r = s % 60;
+      $("pv-clock").textContent = (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+    }, 1000);
+
+    onMessage(function (m) {
+      if (m && m.type === "view" && m.view) render(m.view);
+    });
+    var stored = readStored();
+    if (stored) render(stored);
+    send({ type: "hello" });
+    setTimeout(function () {
+      if (!view) {
+        var again = readStored();
+        if (again) render(again);
+      }
+    }, 400);
+  }
+})();
+
 </script>
 </body></html>
