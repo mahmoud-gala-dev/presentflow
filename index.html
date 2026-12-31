@@ -12,7 +12,18 @@ h1,h2,h3{line-height:1.45}
 input,textarea,select{font-family:'Readex Pro',system-ui,sans-serif;line-height:1.7}
 code,pre,.md code,.md pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums}
 aside{min-width:250px;max-width:290px}#projects,#contentLang,#duration,#slides{width:100%;min-width:0}#projects{font-size:13px}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#121824"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PresentFlow"></head><body>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Readex+Pro:wght@400;500&display=swap" rel="stylesheet"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#121824"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PresentFlow"><!-- pwa:start -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#121824">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PresentFlow">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<!-- pwa:end -->
+</head><body>
 <header class="header"><div class="brand" dir="ltr">PresentFlow <span class="pill">1.1</span></div><div class="row"><span id="connection" class="pill">غير متصل</span><button id="theme">☀ / ☾</button><button id="language">EN</button><button class="primary" id="present">ابدأ العرض</button></div></header>
 <div class="dl-bar"><div><strong>دي النسخة الكاملة اللي بتشتغل في المتصفح:</strong> المحرر + نافذة العرض الخاصة في نافذة منفصلة، بملاحظات العارض والـchecklist والبروجرس والمؤقت. اللي محتاج نسخة ويندوز بس: النافذة always-on-top فوق البرامج التانية، ومزامنة رابط التاب تلقائيًا من إضافة المتصفح، ومنع التقاط النافذة.</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="install" class="dl-btn" hidden>تثبيت التطبيق</button><a class="dl-btn" id="dl" href="https://github.com/mahmoud-gala-dev/presentflow" target="_blank" rel="noopener">السورس ونسخة ويندوز ⬇</a></div></div>
 <div class="layout"><aside><h2 id="projectsLabel">المشروعات</h2><select id="projects"></select><div class="row"><button id="newProject">+ جديد</button><button id="export">تصدير JSON</button></div><button id="import">استيراد JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="demo">مثال تجريبي</button><hr><h2 id="pagesLabel">الصفحات</h2><div id="pages"></div><button id="newPage">+ صفحة</button><hr><button id="extension">مجلد إضافة Chrome</button><button id="native">ربط Windows</button><small>Ctrl+Shift+M: Workspace<br>Ctrl+Shift+P: Presenter<br>Ctrl+Shift+X: Click-through</small></aside>
@@ -586,4 +597,24 @@ init();
 })();
 
 </script>
+<!-- pwa-body:start -->
+<style>#pwa-install{position:fixed;inset-inline:auto;bottom:18px;left:50%;transform:translate(-50%,140%) ;z-index:2147483000;
+display:flex;align-items:center;gap:10px;background:#101826;color:#fff;border:1px solid rgba(255,255,255,.14);
+border-radius:999px;padding:10px 16px;font:600 14px/1.2 system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);
+transition:transform .35s ease;direction:rtl}#pwa-install.show{transform:translate(-50%,0)}
+#pwa-install button{background:#121824;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+#pwa-install .x{background:transparent;color:#93a3b8;padding:4px 6px;font-size:16px}</style>
+<div id="pwa-install" role="dialog" aria-label="تثبيت التطبيق"><span>ثبّت PresentFlow على جهازك</span>
+<button type="button" id="pwa-install-go">تثبيت</button><button type="button" class="x" id="pwa-install-x" aria-label="إغلاق">×</button></div>
+<script>
+(function(){
+  var bar=document.getElementById('pwa-install'),go=document.getElementById('pwa-install-go'),x=document.getElementById('pwa-install-x'),ev=null;
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(bar)bar.classList.add('show');});
+  if(go)go.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){ev=null;if(bar)bar.classList.remove('show');});});
+  if(x)x.addEventListener('click',function(){if(bar)bar.classList.remove('show');});
+  window.addEventListener('appinstalled',function(){if(bar)bar.classList.remove('show');ev=null;});
+})();
+</script>
+<!-- pwa-body:end -->
 </body></html>
